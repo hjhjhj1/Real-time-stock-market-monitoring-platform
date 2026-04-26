@@ -123,12 +123,19 @@ class StockSimulator {
   }
 
   getStockList() {
-    return this.stocks.map(stock => ({
-      code: stock.code,
-      name: stock.name,
-      price: stock.price,
-      prevClose: stock.prevClose
-    }));
+    return this.stocks.map(stock => {
+      const change = stock.price - stock.prevClose;
+      const changePercent = (change / stock.prevClose) * 100;
+      
+      return {
+        code: stock.code,
+        name: stock.name,
+        price: stock.price,
+        prevClose: stock.prevClose,
+        change: Number(change.toFixed(2)),
+        changePercent: Number(changePercent.toFixed(2))
+      };
+    });
   }
 
   getKlineData(stockCode, count = 100) {

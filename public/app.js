@@ -239,8 +239,13 @@ class StockApp {
 
     this.stocks.forEach(stock => {
       const isSelected = this.selectedStock && this.selectedStock.code === stock.code;
-      const changeClass = stock.changePercent >= 0 ? 'stock-up' : 'stock-down';
-      const changeSign = stock.changePercent >= 0 ? '+' : '';
+      
+      const price = typeof stock.price === 'number' ? stock.price : 0;
+      const change = typeof stock.change === 'number' ? stock.change : 0;
+      const changePercent = typeof stock.changePercent === 'number' ? stock.changePercent : 0;
+      
+      const changeClass = changePercent >= 0 ? 'stock-up' : 'stock-down';
+      const changeSign = changePercent >= 0 ? '+' : '';
       
       const item = document.createElement('div');
       item.className = `p-3 rounded-lg cursor-pointer transition-colors ${
@@ -253,9 +258,9 @@ class StockApp {
             <div class="text-sm text-gray-500">${stock.name}</div>
           </div>
           <div class="text-right">
-            <div class="font-bold ${changeClass}">${stock.price.toFixed(2)}</div>
+            <div class="font-bold ${changeClass}">${price.toFixed(2)}</div>
             <div class="text-sm ${changeClass}">
-              ${changeSign}${stock.change.toFixed(2)} (${changeSign}${stock.changePercent.toFixed(2)}%)
+              ${changeSign}${change.toFixed(2)} (${changeSign}${changePercent.toFixed(2)}%)
             </div>
           </div>
         </div>
