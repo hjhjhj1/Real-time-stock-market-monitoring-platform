@@ -113,15 +113,51 @@ class StockApp {
   }
 
   handleKlineData(code, data) {
-    if (this.selectedStock && this.selectedStock.code === code) {
+    if (this.selectedStock && this.selectedStock.code === code && this.isValidKlineDataArray(data)) {
       this.renderKlineChart(data);
     }
   }
 
   handleKlineUpdate(code, data) {
-    if (this.selectedStock && this.selectedStock.code === code && this.candlestickSeries) {
-      this.candlestickSeries.update(data);
+    if (this.selectedStock && this.selectedStock.code === code && this.candlestickSeries && this.isValidKlineData(data)) {
+      const formattedData = this.formatKlineData(data);
+      if (formattedData) {
+        this.candlestickSeries.update(formattedData);
+      }
     }
+  }
+
+  isValidKlineDataArray(data) {
+    if (!data || !Array.isArray(data) || data.length === 0) {
+      return false;
+    }
+    return data.every(item => this.isValidKlineData(item));
+  }
+
+  isValidKlineData(item) {
+    if (!item || typeof item !== 'object') {
+      return false;
+    }
+    
+    const requiredFields = ['time', 'open', 'high', 'low', 'close'];
+    return requiredFields.every(field => {
+      const value = item[field];
+      return value !== null && value !== undefined && typeof value === 'number' && !isNaN(value);
+    });
+  }
+
+  formatKlineData(item) {
+    if (!this.isValidKlineData(item)) {
+      return null;
+    }
+    
+    return {
+      time: item.time / 1000,
+      open: item.open,
+      high: item.high,
+      low: item.low,
+      close: item.close,
+    };
   }
 
   handleStockUpdate(data) {
@@ -328,6 +364,11 @@ class StockApp {
   }
 
   renderKlineChart(data) {
+    if (!this.isValidKlineDataArray(data)) {
+      console.warn('K线数据无效或为空，跳过渲染');
+      return;
+    }
+
     const container = document.getElementById('klineChart');
     
     if (!this.chart) {
@@ -366,15 +407,15 @@ class StockApp {
       resizeObserver.observe(container);
     }
 
-    const formattedData = data.map(item => ({
-      time: item.time / 1000,
-      open: item.open,
-      high: item.high,
-      low: item.low,
-      close: item.close,
-    }));
+    const formattedData = data
+      .map(item => this.formatKlineData(item))
+      .filter(item => item !== null);
 
-    this.candlestickSeries.setData(formattedData);
+    if (formattedData.length > 0) {
+      this.candlestickSeries.setData(formattedData);
+    } else {
+      console.warn('没有有效的K线数据可以渲染');
+    }
   }
 
   setKlinePeriod(period) {
